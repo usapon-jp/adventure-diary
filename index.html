@@ -2,13 +2,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#faf5ea"><title>冒険日誌</title>
 <link rel="icon" href="book.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="style.css">
-<header><a href="#日誌"><img src="book.svg" alt="">冒険日誌</a><div><button id="sync">更新</button> <button id="settings">設定</button></div></header>
-<main><div id="stamp"></div><div id="page"></div><p role="status" id="msg"></p></main>
-<nav><a href="#日誌">📖<span>日誌</span></a><a href="#カレンダー">📅<span>カレンダー</span></a><a href="#ネタ帳">💎<span>ネタ帳</span></a><a href="#投稿待ち">💌<span>投稿待ち</span><b id="badge" hidden></b></a></nav>
-<dialog><button id="close">閉じる</button><h2>この端末の設定</h2><label>Macの接続先<input id="host" autocapitalize="off" autocomplete="off" placeholder="Macの接続画面にあるURL"></label>
-<button id="save">接続先を保存</button><p id="err"></p>
-<p>自宅のWi-Fiで「更新」を押し、Mac版で「この端末に取り込む」を選びます。日誌と投稿状況はこのブラウザに残ります。</p>
-<p>別のタブが開けないときは、Mac版の「使い方」から日誌ファイルを保存し、ここで選んでください。</p>
-<label>日誌ファイルを読み込む<input type="file" id="import" accept=".json,application/json"></label>
-<button id="clear">この端末の控えを消す</button></dialog>
+<header><a href="./"><img src="book.svg" alt="">冒険日誌</a><button id="settings">接続先</button></header>
+<main><article class="cover">
+<div class="emboss">✦　ADVENTURE JOURNAL　✦</div>
+<img src="book.svg" alt=""><h1>冒険日誌</h1>
+<p id="msg" role="status"></p>
+<a class="go" data-tab="日誌">日誌を開く　→</a>
+</article>
+<div class="shortcuts"><a data-tab="カレンダー">📅<span>カレンダー</span></a><a data-tab="ネタ帳">💎<span>ネタ帳</span></a><a data-tab="投稿待ち">💌<span>投稿待ち</span></a></div>
+<details><summary>つながらないとき</summary><p>Macのスリープを解除し、同じWi-Fiで開きます。いつもと同じブラウザと接続先を使ってください。</p><p>外で読むときは、接続中に日誌の「使い方」から「控えを保存」を選んでおきます。</p></details></main>
+<dialog><button id="close">閉じる</button><h2>接続先</h2><p>Macの「スマホ接続」に表示されるアドレスを入力します。</p><input id="host" aria-label="Macのアドレス" autocapitalize="off" autocomplete="off" placeholder="Macのアドレス"><p id="err" role="alert"></p><button id="save">このブラウザに保存</button><button id="clear">接続先を消す</button></dialog>
 <script src="reader.js"></script></html>
