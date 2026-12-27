@@ -43,16 +43,37 @@ function decisions(d){
  }
  return html
 }
+let onlyWaiting=false
+function postCard(d,ready){
+ const id=esc(d.id),title=esc(d.seriesTitle||d.title)
+ const video=data.files[d.media]?.mime==='video/mp4'
+ const src=ready?esc(media.get(d.media)):''
+ const preview=ready?'<button class="mini" data-preview="'+id+'" aria-label="'+(video?'動画を再生':'画像を拡大')+'　'+title+'">'+(video?'<video muted playsinline preload="metadata" src="'+src+'#t=0.1"></video><span>▶</span>':'<img src="'+src+'" alt="">')+'</button>':(data.files[d.media]?'<small class="mini">'+(loadingMedia?'読込中':'読込失敗')+'</small>':'')
+ let tabs='',panels=''
+ for(const [net,c] of Object.entries(d.channels)){
+  const key=esc(d.id+'-'+net),done=c.state.startsWith('投稿済み'),wait=c.state==='確認待ち'
+  const tone=wait?'waiting':done?'posted':'other'
+  const label='<strong>'+esc(net)+'</strong><span>'+(done?'✓ ':'')+esc(c.state)+'</span>'
+  const panel=decisions({...d,channels:{[net]:c}})
+  if(!panel){tabs+='<div class="social '+tone+'">'+label+'</div>';continue}
+  tabs+='<button class="social '+tone+'" data-toggle="'+key+'" aria-controls="panel-'+key+'" aria-expanded="false">'+label+'</button>'
+  panels+='<div class="options" id="panel-'+key+'" hidden>'+panel+'</div>'
+ }
+ return '<article class="postCard">'+(d.pending?'<small class="pending">Mac反映待ち</small>':'')+'<h2>'+title+'</h2><div class="brief">'+preview+'<div class="words"><p>'+esc(d.copy)+'</p>'+editTools(d,true)+'</div></div><div class="networks">'+tabs+'</div>'+panels+'</article>'
+}
+dialog.addEventListener('close',()=>{const v=$('#detail video');if(v){v.pause();v.remove()}})
 function cards(post){
- let h=post?'<div class="row"><h1>投稿待ち</h1><b class="count">確認待ち '+totalPending()+'件</b></div>':'<h1>ネタ帳</h1>'
+ if(!totalPending())onlyWaiting=false
+ let h=post?'<div class="row"><h1>投稿待ち</h1><button id="waitingOnly" aria-pressed="'+onlyWaiting+'">'+(onlyWaiting?'✓ 確認待ちのみ':'確認待ちのみ')+' '+totalPending()+'件</button></div>':'<h1>ネタ帳</h1>'
  for(const d of [...data.drafts].sort((a,b)=>((a.episode||99)-(b.episode||99))||(post?Number(pending(b))-Number(pending(a)):0))){
  const ready=media.has(d.media),flag=data.flags[d.id]||'候補'
  if(post?!d.showPost:(d.locked&&!d.episode))continue
+ if(post){
+  if(!onlyWaiting||pending(d))h+=postCard(d,ready)
+  continue
+ }
  h+='<article>'+(d.pending?'<small class="pending">Mac反映待ち</small>':'')+(d.showPost?badges(d):'')+(post?'':'<span class="stamp">'+esc(flag+'　'+(ready?'素材あり':'素材待ち'))+'</span>')+'<h2>'+esc(d.seriesTitle||d.title)+'</h2>'
- if(post&&!ready&&data.files[d.media])h+='<p>素材を読み込めません。更新してください。</p>'
- if(post&&ready)h+=data.files[d.media]?.mime==='video/mp4'?'<video src="'+esc(media.get(d.media))+'" controls playsinline preload="metadata"></video>':'<img src="'+esc(media.get(d.media))+'" alt="投稿候補">'
  h+='<p>'+esc(d.copy)+'</p>'+editTools(d)
- if(post)h+=decisions(d)
  if(!post&&!d.showPost&&d.canEdit)h+='<details><summary>自分で投稿した</summary>'+decisions(d)+'</details>'
  if(!post&&!d.showPost&&!ready&&d.canEdit)h+='<div class="tools">'+(flag==='素材をお願い'?'<em>手帳に記録済み</em>':'<button data-id="'+esc(d.id)+'">素材をお願い</button>')+'<button data-id="'+esc(d.id)+'">'+(flag==='保留'?'候補':'保留')+'</button></div>'
  h+='</article>'
@@ -80,7 +101,29 @@ function render(){
  page.innerHTML=notice()+(data.error?'<section class="notice">'+esc(data.error)+'</section>':'')+(r==='カレンダー'?calendar():r==='ネタ帳'||r==='投稿待ち'?cards(r==='投稿待ち'):diary())+status()
 }
 page.onclick=async e=>{
- const b=e.target,ds=b.dataset
+ const b=e.target.closest('button')||e.target,ds=b.dataset
+ if(b.id==='waitingOnly'){onlyWaiting=!onlyWaiting;render();$('#waitingOnly').focus({preventScroll:true});return}
+ if(ds.preview){
+  const d=data.drafts.find(x=>x.id===ds.preview)
+  const src=esc(media.get(d.media))
+  modal(data.files[d.media]?.mime==='video/mp4'?'<video controls playsinline autoplay src="'+src+'"></video>':'<img src="'+src+'" alt="投稿候補">')
+  return
+ }
+ if(ds.toggle){
+  const open=b.getAttribute('aria-expanded')==='false'
+  page.querySelectorAll('[data-toggle][aria-expanded="true"]').forEach(el=>{
+   el.setAttribute('aria-expanded','false')
+   document.getElementById(el.getAttribute('aria-controls')).hidden=true
+  })
+  if(open){
+   b.setAttribute('aria-expanded','true')
+   const panel=document.getElementById(b.getAttribute('aria-controls'))
+   panel.hidden=false
+   const delta=panel.getBoundingClientRect().bottom-document.querySelector('nav').getBoundingClientRect().top+10
+   if(delta>0)scrollBy(0,delta)
+  }
+  return
+ }
  if(ds.choose)return choose(b)
  if(ds.edit||ds.ask)return openEditor(data.drafts.find(d=>d.id===(ds.edit||ds.ask)),ds.edit?'edit':'request')
  if(ds.zoom)return modal('<img alt="拡大" src="'+esc(media.get(ds.zoom))+'">')

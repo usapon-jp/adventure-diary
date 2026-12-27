@@ -1,7 +1,8 @@
-function editTools(d){
+function editTools(d,compact=false){
  if(!d.canEdit)return ''
  const recent=d.requests.at(-1)
- return '<div class="tools editTools"><button data-edit="'+esc(d.id)+'">✎ 本文を編集</button><button data-ask="'+esc(d.id)+'">💌 どっちゃんにお願い</button></div>'+
+ const face='<svg aria-hidden="true" viewBox="0 0 36 32" width="31" height="28"><path fill="#c5e5dd" stroke="#497468" stroke-width="1.5" d="M4 16Q4 4 18 4T32 16Q32 27 18 27L10 30L11 26Q4 24 4 16Z"/><g fill="#30574f"><circle cx="13" cy="14" r="1.8"/><circle cx="23" cy="14" r="1.8"/></g><path d="M15 18Q18 22 21 18" fill="none" stroke="#30574f" stroke-width="1.6" stroke-linecap="round"/><path d="M8 18h3m14 0h3" stroke="#ee978f" stroke-width="2.5" stroke-linecap="round"/></svg>'
+ return '<div class="tools editTools"><button data-edit="'+esc(d.id)+'" aria-label="本文を編集">✎ '+(compact?'編集':'本文を編集')+'</button><button title="どっちゃんにお願い" aria-label="どっちゃんにお願い" data-ask="'+esc(d.id)+'">'+(compact?face:'💌 どっちゃんにお願い')+'</button></div>'+
  (recent?'<details class="history"><summary>修正依頼　'+esc(recent.at)+'</summary>'+d.requests.slice().reverse().map(r=>'<small>'+esc(r.at)+' ・ 第'+(r.version+1)+'版</small><p>'+esc(r.text)+'</p>').join('')+'</details>':'')
 }
 function openEditor(d,action){

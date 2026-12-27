@@ -1,6 +1,6 @@
 'use strict'
 const media=new Map(),digests=new Map()
-let serial=0,conflicts=[],busy=false
+let loadingMedia=false,serial=0,conflicts=[],busy=false
 const rootURL=new URL('./',location.href).href
 const legacyMac=new URLSearchParams(location.hash.slice(1)).get('mac')
 if(legacyMac&&/^[a-z0-9-]+\.local$/i.test(legacyMac)){
@@ -82,11 +82,23 @@ async function load(){
  if(!selected||!dates.includes(day))day=dates.filter(x=>x<data.today).at(-1)||dates.at(-1)||data.today
  month=month||day.slice(0,7)
  $('nav').hidden=$('#refresh').hidden=false
- render()
  const need=Object.entries(data.files).filter(([k,f])=>digests.get(k)!==f.digest&&(f.mime!=='video/mp4'||route()==='投稿待ち'))
+ loadingMedia=need.length>0
+ render()
  if(need.length){
   await Promise.allSettled(need.map(entry=>getMedia(entry,current)))
-  if(current===serial)render()
+  if(current===serial){
+   loadingMedia=false
+   const key=page.querySelector('[data-toggle][aria-expanded="true"]')?.dataset.toggle
+   render()
+   if(key){
+    const button=Array.from(page.querySelectorAll('[data-toggle]')).find(b=>b.dataset.toggle===key)
+    if(button){
+     button.setAttribute('aria-expanded','true')
+     document.getElementById(button.getAttribute('aria-controls')).hidden=false
+    }
+   }
+  }
  }
 }
 async function refresh(){
