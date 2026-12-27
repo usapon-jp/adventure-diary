@@ -45,12 +45,12 @@ function decisions(d){
 }
 function cards(post){
  let h=post?'<div class="row"><h1>投稿待ち</h1><b class="count">確認待ち '+totalPending()+'件</b></div>':'<h1>ネタ帳</h1>'
- for(const d of [...data.drafts].sort((a,b)=>post?Number(pending(b))-Number(pending(a)):0)){
+ for(const d of [...data.drafts].sort((a,b)=>((a.episode||99)-(b.episode||99))||(post?Number(pending(b))-Number(pending(a)):0))){
  const ready=media.has(d.media),flag=data.flags[d.id]||'候補'
- if(post?!d.showPost:d.locked)continue
- h+='<article>'+(d.pending?'<small class="pending">Mac反映待ち</small>':'')+(d.showPost?badges(d):'')+(post?'':'<span class="stamp">'+esc(flag+'　'+(ready?'素材あり':'素材待ち'))+'</span>')+'<h2>'+esc(d.title)+'</h2>'
+ if(post?!d.showPost:(d.locked&&!d.episode))continue
+ h+='<article>'+(d.pending?'<small class="pending">Mac反映待ち</small>':'')+(d.showPost?badges(d):'')+(post?'':'<span class="stamp">'+esc(flag+'　'+(ready?'素材あり':'素材待ち'))+'</span>')+'<h2>'+esc(d.seriesTitle||d.title)+'</h2>'
  if(post&&!ready&&data.files[d.media])h+='<p>素材を読み込めません。更新してください。</p>'
- if(post&&ready)h+=d.media==='video'?'<video src="'+esc(media.get('video'))+'" controls playsinline preload="metadata"></video>':'<img src="'+esc(media.get(d.media))+'" alt="投稿候補">'
+ if(post&&ready)h+=data.files[d.media]?.mime==='video/mp4'?'<video src="'+esc(media.get(d.media))+'" controls playsinline preload="metadata"></video>':'<img src="'+esc(media.get(d.media))+'" alt="投稿候補">'
  h+='<p>'+esc(d.copy)+'</p>'+editTools(d)
  if(post)h+=decisions(d)
  if(!post&&!d.showPost&&d.canEdit)h+='<details><summary>自分で投稿した</summary>'+decisions(d)+'</details>'

@@ -1,4 +1,4 @@
-const cacheName='adventure-diary-v3'
+const cacheName='adventure-diary-v4'
 const files=['./','index.html','book.svg','icon.png','app.webmanifest','reader.js','style.css','cloud.js','editor.js','client.js','vendor.js','mac.css','mac.js','mac.html'].map(s=>new URL(s,self.registration.scope).href)
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('adventure-diary-v')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))
