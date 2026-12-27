@@ -1,0 +1,1 @@
+const client=supabase.createClient('https://gfuzmxkhhouhdrpjwajn.supabase.co','sb_publishable_dj19Fkdm5oHjbWaTPW73_A_DDL3blnd',{auth:{flowType:'pkce',storageKey:'adventure-diary-auth-v1'},db:{schema:'adventure_diary'}})

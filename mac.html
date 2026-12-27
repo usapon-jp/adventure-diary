@@ -1,0 +1,15 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#faf5ea"><title>冒険日誌</title>
+<link rel="icon" href="book.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="mac.css">
+<header><a href="./mac.html"><img src="book.svg" alt="">冒険日誌</a><button id="settings">接続先</button></header>
+<main><article class="cover">
+<div class="emboss">✦　ADVENTURE JOURNAL　✦</div>
+<img src="book.svg" alt=""><h1>冒険日誌</h1><a class="pill" href="./">クラウド版に戻る</a>
+<p id="msg" role="status"></p>
+<a class="go" data-tab="日誌">日誌を開く　→</a>
+</article>
+<div class="shortcuts"><a data-tab="カレンダー">📅<span>カレンダー</span></a><a data-tab="ネタ帳">💎<span>ネタ帳</span></a><a data-tab="投稿待ち">💌<span>投稿待ち</span></a></div>
+<details><summary>つながらないとき</summary><p>Macのスリープを解除し、同じWi-Fiで開きます。いつもと同じブラウザと接続先を使ってください。</p><p>外で読むときは、接続中に日誌の「使い方」から「控えを保存」を選んでおきます。</p></details></main>
+<dialog><button id="close">閉じる</button><h2>接続先</h2><p>Macの「スマホ接続」に表示されるアドレスを入力します。</p><input id="host" aria-label="Macのアドレス" autocapitalize="off" autocomplete="off" placeholder="Macのアドレス"><p id="err" role="alert"></p><button id="save">このブラウザに保存</button><button id="clear">接続先を消す</button></dialog>
+<script src="mac.js"></script></html>
